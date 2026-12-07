@@ -27,9 +27,16 @@ final class FinderSync: FIFinderSync {
             newItem.image = NSImage(systemSymbolName: "plus.square", accessibilityDescription: nil)
             newItem.submenu = newMenu
             menu.addItem(newItem)
+            if !CutList.paths.isEmpty {
+                menu.addItem(item(L("Paste"), #selector(paste(_:)), symbol: "doc.on.clipboard.fill"))
+            }
+            let hiddenItem = item(L("Hidden items"), #selector(toggleHiddenItems(_:)), symbol: "eye")
+            hiddenItem.state = HiddenItems.shown ? .on : .off
+            menu.addItem(hiddenItem)
             menu.addItem(item(L("Open in Terminal"), #selector(openInTerminal(_:)), symbol: "terminal"))
             menu.addItem(item(L("Copy as Path"), #selector(copyPath(_:)), symbol: "doc.on.clipboard"))
         case .contextualMenuForItems:
+            menu.addItem(item(L("Cut"), #selector(cut(_:)), symbol: "scissors"))
             menu.addItem(item(L("Open in Terminal"), #selector(openInTerminal(_:)), symbol: "terminal"))
             menu.addItem(item(L("Copy as Path"), #selector(copyPath(_:)), symbol: "doc.on.clipboard"))
         default:
@@ -55,6 +62,26 @@ final class FinderSync: FIFinderSync {
         guard let tag = (sender as? NSMenuItem)?.tag, OfficeDocument.all.indices.contains(tag),
               let folder = targetFolder() else { return }
         send(OfficeDocument.all[tag].action, paths: [folder])
+    }
+
+    /// Remembers the selected items. Nothing moves until Paste, like Windows.
+    @objc private func cut(_ sender: AnyObject?) {
+        let selected = FIFinderSyncController.default().selectedItemURLs() ?? []
+        guard !selected.isEmpty else { return }
+        CutList.paths = selected.map(\.path)
+    }
+
+    /// Moves the cut items into the folder that was right-clicked.
+    @objc private func paste(_ sender: AnyObject?) {
+        guard let folder = targetFolder() else { return }
+        let sources = CutList.paths.map { URL(fileURLWithPath: $0) }
+        guard !sources.isEmpty else { return }
+        CutList.paths = []
+        send("paste", paths: [folder] + sources)
+    }
+
+    @objc private func toggleHiddenItems(_ sender: AnyObject?) {
+        send("toggle-hidden", paths: [])
     }
 
     @objc private func openInTerminal(_ sender: AnyObject?) {
@@ -84,6 +111,22 @@ final class FinderSync: FIFinderSync {
         components.queryItems = paths.map { URLQueryItem(name: "path", value: $0.path) }
         guard let url = components.url else { return }
         NSWorkspace.shared.open(url)
+    }
+}
+
+/// Items waiting to be pasted, kept in the extension's own settings so they survive a Finder restart.
+enum CutList {
+    private static let key = "cutPaths"
+    static var paths: [String] {
+        get { UserDefaults.standard.stringArray(forKey: key) ?? [] }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
+    }
+}
+
+/// Whether Finder shows hidden files, read from Finder's own setting (read-only entitlement).
+enum HiddenItems {
+    static var shown: Bool {
+        UserDefaults(suiteName: "com.apple.finder")?.bool(forKey: "AppleShowAllFiles") ?? false
     }
 }
 
