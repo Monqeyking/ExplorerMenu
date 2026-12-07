@@ -6,6 +6,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Puts ExplorerMenu in the Accessibility list so the user can switch it on once.
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(options)
+        quitWhenIdle()
+    }
+
+    /// The helper only runs while it has work. macOS starts it again for the next explorermenu:// link.
+    private var quitTimer: Timer?
+    private func quitWhenIdle(after seconds: TimeInterval = 2) {
+        quitTimer?.invalidate()
+        quitTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { _ in
+            NSApp.terminate(nil)
+        }
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -18,6 +28,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let text = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue,
               let components = URLComponents(string: text),
               let action = components.host else { return }
+        // Wait until the follow-up steps (rename, Finder shortcut) are done before quitting.
+        defer { quitWhenIdle() }
         let paths = (components.queryItems ?? [])
             .filter { $0.name == "path" }
             .compactMap(\.value)

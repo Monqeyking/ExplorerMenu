@@ -59,7 +59,7 @@ SIGN_IDENTITY="Your Certificate Name" zsh build.sh
 ## How it works
 
 - `FinderExtension/` is a sandboxed Finder Sync extension that builds the menu.
-- Because a sandboxed extension cannot write to any folder, it hands the work to the small helper app in `App/` through an `explorermenu://` link. The helper app has no window or Dock icon.
+- Because a sandboxed extension cannot write to any folder, it hands the work to the small helper app in `App/` through an `explorermenu://` link. The helper app has no window or Dock icon, and quits itself two seconds after each job; macOS starts it again for the next one.
 - `make_templates.py` writes the empty `.docx` and `.xlsx` templates during the build.
 
 ## License
