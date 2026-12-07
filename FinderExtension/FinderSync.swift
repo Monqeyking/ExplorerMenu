@@ -16,7 +16,6 @@ final class FinderSync: FIFinderSync {
         switch menuKind {
         case .contextualMenuForContainer:
             let newMenu = NSMenu(title: L("New"))
-            newMenu.addItem(item(L("Folder"), #selector(newFolder(_:)), symbol: "folder"))
             newMenu.addItem(item(L("Text Document"), #selector(newTextFile(_:)), symbol: "doc.text"))
             // Office entries only appear when that app is installed, checked each time the menu opens.
             for (index, document) in OfficeDocument.all.enumerated() where document.isInstalled {
@@ -46,11 +45,6 @@ final class FinderSync: FIFinderSync {
     }
 
     // MARK: - Actions
-
-    @objc private func newFolder(_ sender: AnyObject?) {
-        guard let folder = targetFolder() else { return }
-        send("new-folder", paths: [folder])
-    }
 
     @objc private func newTextFile(_ sender: AnyObject?) {
         guard let folder = targetFolder() else { return }

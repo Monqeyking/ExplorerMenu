@@ -1,12 +1,10 @@
 /* Menu texts (Finder extension) and new item names (app), matching Windows Explorer. */
 "New" = "Neu";
-"Folder" = "Ordner";
 "Text Document" = "Textdokument";
 "Microsoft Word Document" = "Microsoft Word-Dokument";
 "Microsoft Excel Worksheet" = "Microsoft Excel-Arbeitsblatt";
 "Open in Terminal" = "Im Terminal öffnen";
 "Copy as Path" = "Als Pfad kopieren";
-"New folder" = "Neuer Ordner";
 "New Text Document" = "Neues Textdokument";
 "New Microsoft Word Document" = "Neues Microsoft Word-Dokument";
 "New Microsoft Excel Worksheet" = "Neues Microsoft Excel-Arbeitsblatt";

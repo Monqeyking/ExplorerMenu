@@ -25,14 +25,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let folder = folders.first else { return }
 
         switch action {
-        case "new-folder":
-            create(in: folder, baseName: L("New folder"), ext: nil, isFolder: true)
         case "new-text":
-            create(in: folder, baseName: L("New Text Document"), ext: "txt", isFolder: false)
+            create(in: folder, baseName: L("New Text Document"), ext: "txt")
         case "new-word":
-            create(in: folder, baseName: L("New Microsoft Word Document"), ext: "docx", isFolder: false, template: "Leeg.docx")
+            create(in: folder, baseName: L("New Microsoft Word Document"), ext: "docx", template: "Leeg.docx")
         case "new-excel":
-            create(in: folder, baseName: L("New Microsoft Excel Worksheet"), ext: "xlsx", isFolder: false, template: "Leeg.xlsx")
+            create(in: folder, baseName: L("New Microsoft Excel Worksheet"), ext: "xlsx", template: "Leeg.xlsx")
         case "terminal":
             openTerminal(at: folder)
         default:
@@ -41,20 +39,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Makes "Name", "Name (2)", ... like Windows, then selects it in Finder.
-    private func create(in folder: URL, baseName: String, ext: String?, isFolder: Bool, template: String? = nil) {
+    private func create(in folder: URL, baseName: String, ext: String, template: String? = nil) {
         let fm = FileManager.default
         func candidate(_ n: Int) -> URL {
             let name = n == 1 ? baseName : "\(baseName) (\(n))"
-            let url = folder.appendingPathComponent(name, isDirectory: isFolder)
-            return ext.map { url.appendingPathExtension($0) } ?? url
+            return folder.appendingPathComponent(name).appendingPathExtension(ext)
         }
         var n = 1
         while fm.fileExists(atPath: candidate(n).path) { n += 1 }
         let url = candidate(n)
         do {
-            if isFolder {
-                try fm.createDirectory(at: url, withIntermediateDirectories: false)
-            } else if let template {
+            if let template {
                 // Office files must be valid zip packages, so copy an empty one from the app bundle.
                 guard let source = Bundle.main.url(forResource: template, withExtension: nil) else {
                     NSLog("ExplorerMenu: template \(template) missing")

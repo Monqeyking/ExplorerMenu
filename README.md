@@ -2,9 +2,8 @@
 
 Windows Explorer's right-click menu for the macOS Finder.
 
-Right-click an empty spot in any Finder window (or on the desktop) and you get:
+Right-click an empty spot in any Finder window (or on the desktop) and you get (Finder already has New Folder, so that one is left out):
 
-- **New ▸ Folder**
 - **New ▸ Text Document**
 - **New ▸ Microsoft Word Document** and **Microsoft Excel Worksheet**, only shown when Word or Excel is installed
 - **Open in Terminal**: opens the folder in Ghostty if installed, otherwise in Terminal
